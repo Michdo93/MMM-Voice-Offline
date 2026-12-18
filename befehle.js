@@ -74,9 +74,18 @@ function weckwortPruefen (text, weckwoerter, schwelle = 0.7) {
     for (let start = 0; start <= Math.min(2, tw.length - ww.length); start++) {
       const vorher = tw.slice(0, start);
       if (vorher.some((v) => v.length > 5)) break;         // vor dem Weckwort nur kurze Füllwörter
-      const t = phraseFinden(tw.slice(start, start + ww.length), w);
+      const fenster = tw.slice(start, start + ww.length);
       const noetig = schwelle + 0.1 * start;                // je später, desto genauer
-      if (t.wert >= noetig) return tw.slice(start + ww.length).join(" ");
+      // Befehl am Weckwort angehängt: "hallo spiegelhilfe" → Rest "hilfe"
+      const letzt = ww[ww.length - 1];
+      const angehaengt = fenster[fenster.length - 1] || "";
+      if (angehaengt.length >= letzt.length + 3) {
+        const kurz = [...fenster.slice(0, -1), angehaengt.slice(0, letzt.length)];
+        if (phraseFinden(kurz, w).wert >= noetig + 0.1) {
+          return [angehaengt.slice(letzt.length), ...tw.slice(start + ww.length)].join(" ");
+        }
+      }
+      if (phraseFinden(fenster, w).wert >= noetig) return tw.slice(start + ww.length).join(" ");
     }
     // zusammengezogen: letztes Weckwort steckt am Anfang oder Ende des ersten Worts
     const letztes = ww[ww.length - 1];

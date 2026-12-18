@@ -98,7 +98,7 @@ You can say the command in one go (*"Hallo Spiegel, nächste Seite"*) or wake th
 
 ## How well does it work?
 
-Measured with 40 sentences from five synthetic German voices (Piper) on two CPU cores: Whisper *base* recognized wake word and command correctly in 35 of 40 cases in about 0.3 s per sentence (*small*: 31/40, 0.9 s; *tiny*: 24/40, 0.2 s). Two-word wake words such as *"Hallo Spiegel"* work better than a single *"Spiegel"*, because Whisper often garbles the very first word. A Raspberry Pi 5 needs about two to three times as long.
+Measured with 40 sentences from five synthetic German voices (Piper) on two CPU cores: Whisper *base* recognized wake word and command correctly in 35 of 40 cases in about 0.35 s per sentence (*small*: 33/40, 1.1 s; *tiny*: 24/40, 0.26 s). Two-word wake words such as *"Hallo Spiegel"* work better than a single *"Spiegel"*, because Whisper often garbles the very first word. A Raspberry Pi is noticeably slower – start with *tiny* or *base* there.
 
 ## Tests
 
@@ -109,6 +109,11 @@ npm test
 ## Deutsch
 
 Offline-Sprachsteuerung für MagicMirror² mit Weckwort („Hallo Spiegel, nächste Seite“, „Hallo Spiegel, hier ist Anna“). Spracherkennung mit Whisper und Silero-VAD über sherpa-onnx direkt auf dem Gerät – ohne Cloud, ohne Python. Moderner Fork von MMM-voice; andere Module können sich wie bisher mit `REGISTER_VOICE_MODULE` anmelden. Installation: Modul klonen, `npm install`, `node scripts/modelle_laden.js base`.
+
+## Changelog
+
+- **1.0.1** – commands that Whisper glues to the wake word without a pause ("Hallo Spiegelnächste Seite") are recognized.
+- **1.0.0** – first release.
 
 ## License
 

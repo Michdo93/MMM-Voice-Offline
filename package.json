@@ -1,6 +1,6 @@
 {
   "name": "mmm-voice-offline",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "MagicMirror² module: offline voice control with a wake word – Whisper and Silero VAD via sherpa-onnx, no cloud, no Python, German and English. Modern fork of MMM-voice.",
   "main": "MMM-Voice-Offline.js",
   "scripts": {

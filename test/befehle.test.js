@@ -18,6 +18,11 @@ test("Weckwort auch bei Erkennungsfehlern", () => {
   assert.strictEqual(B.weckwortPruefen("Spiegel.", W), "");
 });
 
+test("Befehl am Weckwort angehängt", () => {
+  assert.strictEqual(B.weckwortPruefen("Hallo, Spiegelhilfe.", ["Hallo Spiegel"]), "hilfe");
+  assert.strictEqual(B.weckwortPruefen("Spiegelhilfe", ["Spiegel"]), "hilfe");
+});
+
 test("Ohne Weckwort: null", () => {
   assert.strictEqual(B.weckwortPruefen("Wie wird das Wetter morgen?", W), null);
   assert.strictEqual(B.weckwortPruefen("Piggy, hier ist Anna.", W), null);
