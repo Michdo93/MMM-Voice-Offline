@@ -1,0 +1,10 @@
+{
+  "INIT": "Starting speech recognition …",
+  "BEREIT": "Say “Magic Mirror” …",
+  "SCHLAEFT": "Say “Magic Mirror” …",
+  "SPRICHT": "Listening …",
+  "WACH": "I'm listening …",
+  "FEHLER": "Microphone error",
+  "HELP_TITLE": "What you can say:",
+  "HELP_EXAMPLES": "this is Anna|goodbye|next page|previous page|hide modules|show modules|close help"
+}

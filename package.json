@@ -1,0 +1,21 @@
+{
+  "name": "mmm-voice-offline",
+  "version": "1.0.0",
+  "description": "MagicMirror² module: offline voice control with a wake word – Whisper and Silero VAD via sherpa-onnx, no cloud, no Python, German and English. Modern fork of MMM-voice.",
+  "main": "MMM-Voice-Offline.js",
+  "scripts": {
+    "models": "node scripts/modelle_laden.js base",
+    "test": "node --test test/*.test.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Michdo93/MMM-Voice-Offline.git"
+  },
+  "keywords": ["magicmirror", "voice", "speech recognition", "offline", "whisper", "sherpa-onnx", "wake word"],
+  "author": "Michael Christian Dörflinger",
+  "license": "MIT",
+  "engines": { "node": ">=18" },
+  "dependencies": {
+    "sherpa-onnx-node": "^2.0.4"
+  }
+}

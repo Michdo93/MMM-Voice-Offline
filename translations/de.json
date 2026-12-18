@@ -1,0 +1,10 @@
+{
+  "INIT": "Spracherkennung startet …",
+  "BEREIT": "Sag „Hallo Spiegel“ …",
+  "SCHLAEFT": "Sag „Hallo Spiegel“ …",
+  "SPRICHT": "Höre …",
+  "WACH": "Ich höre zu …",
+  "FEHLER": "Mikrofon-Fehler",
+  "HELP_TITLE": "Was du sagen kannst:",
+  "HELP_EXAMPLES": "hier ist Anna|tschüss|nächste Seite|vorherige Seite|Module ausblenden|Module einblenden|Hilfe schließen"
+}
