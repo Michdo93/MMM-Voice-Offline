@@ -56,3 +56,9 @@ test("Eigene Befehle mit Erkennungsfehlern", () => {
   assert.strictEqual(B.befehlFinden("spiele Musik", eigene).befehl.id, "MUSIK");
   assert.strictEqual(B.befehlFinden("wie spät ist es", eigene), null);
 });
+
+test("falsch getrennte Wörter (Whisper: \"fern sehr an\")", () => {
+  const befehle = [{ id: "AN", phrases: ["fernseher an"] }, { id: "AUS", phrases: ["fernseher aus"] }];
+  assert.equal(B.befehlFinden("fern sehr an", befehle).befehl.id, "AN");
+  assert.equal(B.befehlFinden("fern sie aus", befehle).befehl.id, "AUS");
+});

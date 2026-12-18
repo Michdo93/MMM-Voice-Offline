@@ -112,6 +112,13 @@ function befehlFinden (text, befehle, schwelle = 0.75) {
   for (const befehl of befehle) {
     for (const phrase of befehl.phrases || []) {
       const t = phraseFinden(tw, phrase);
+      // Whisper trennt Wörter manchmal falsch ("fern sehr an" statt "fernseher an"):
+      // bei Sätzen ohne Platzhalter auch ohne Leerzeichen vergleichen
+      const pw = woerter(phrase);
+      if (pw.length > 1 && !phrase.includes("{")) {
+        const ganz = aehnlichkeit(tw.join(""), pw.join(""));
+        if (ganz > t.wert) { t.wert = ganz; t.werte = {}; }
+      }
       // Ein-Wort-Befehle ("weiter") müssen fast genau passen, sonst wird aus "wetter" ein Befehl
       const noetig = woerter(phrase).length === 1 ? Math.max(schwelle, 0.8) : schwelle;
       if (t.wert < noetig) continue;

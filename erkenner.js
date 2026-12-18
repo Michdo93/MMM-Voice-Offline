@@ -64,11 +64,13 @@ function erkennen (segment) {
   const start = segment.start;
   const samples = ausschnitt(start - VORLAUF, start + segment.samples.length + NACHLAUF);
   const t0 = Date.now();
+  melden({ typ: "verarbeitet" });                    // Satz zu Ende, Whisper rechnet
   const stream = erkenner.createStream();
   stream.acceptWaveform({ samples, sampleRate: RATE });
   erkenner.decode(stream);
   const text = erkenner.getResult(stream).text.trim();
   if (text) melden({ typ: "text", text, ms: Date.now() - t0, sekunden: +(samples.length / RATE).toFixed(2) });
+  else melden({ typ: "leer" });
 }
 
 // Aufnahme: rohe 16-Bit-Werte, 16 kHz, mono

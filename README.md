@@ -81,7 +81,18 @@ You can say the command in one go (*"Hallo Spiegel, nächste Seite"*) or wake th
 | `profiles` | `[]` | known profile names; a misheard name is mapped to the closest one |
 | `defaultProfile` | `"default"` | profile for "tschüss" |
 | `commands` | `[]` | own commands: `phrases`, `notification`, `payload`, `answer` |
+| `feedback` | `"overlay"` | `"overlay"`: big feedback in the middle of the mirror (microphone while listening, spinner while thinking, ✓ or ? with the sentence); `"line"`: status line only |
+| `overlayDuration` | `2500` | how long the result stays in the middle (ms) |
+| `answerTimeout` | `4000` | free text (no built-in command): wait this long for `VOICE_ANSWER` from another module, e.g. openHAB's interpreter via MMM-openHAB-Remote |
 | `showText` | `true` | show what was understood |
+
+### What you see
+
+1. Idle: a small line *Say “Hallo Spiegel” …*.
+2. Someone speaks: the microphone in the line pulses (*Listening …*).
+3. The sentence is over: a spinner (*Thinking …*) while Whisper transcribes.
+4. Wake word only (“Hallo Spiegel” – pause): a big pulsing microphone appears in the middle, *I'm listening – speak now*.
+5. Result: a big ✓ with the sentence, or ? *Not understood* – then the mirror goes back to idle.
 
 ### Notifications
 
@@ -90,9 +101,11 @@ You can say the command in one go (*"Hallo Spiegel, nächste Seite"*) or wake th
 | `VOICE_TEXT` | `{ text, original, command }` – every sentence after the wake word; `command` is `null` if nothing matched, so other modules can handle free text |
 | `CURRENT_PROFILE`, `PAGE_INCREMENT`, `PAGE_DECREMENT`, your notifications | see above |
 | `VOICE_MODE_CHANGED`, `VOICE_<MODE>` | as in MMM-voice |
+| `VOICE_STATE` | `{ state }` – `BEREIT`, `SPRICHT` (someone speaks), `VERSTEHE` (Whisper is working), `WACH` (wake word heard, waiting for the command), `SCHLAEFT`, `FEHLER` |
 
 | Received | |
 |---|---|
+| `VOICE_ANSWER` | `{ ok, text }` – answer to free text, shown in the overlay (sent by MMM-openHAB-Remote 1.2.0) |
 | `REGISTER_VOICE_MODULE` | `{ mode, sentences }` – as in MMM-voice; say the mode name to enter it |
 | `VOICE_INPUT_TEXT` | text instead of speech (for tests or a keyboard) |
 
@@ -112,6 +125,7 @@ Offline-Sprachsteuerung für MagicMirror² mit Weckwort („Hallo Spiegel, näch
 
 ## Changelog
 
+- **1.1.0** – visual feedback: state *thinking* and a big overlay for listening and results (`feedback`, `overlayDuration`); notification `VOICE_STATE`.
 - **1.0.1** – commands that Whisper glues to the wake word without a pause ("Hallo Spiegelnächste Seite") are recognized.
 - **1.0.0** – first release.
 

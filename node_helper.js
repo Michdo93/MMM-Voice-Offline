@@ -59,6 +59,10 @@ module.exports = NodeHelper.create({
       this.sendSocketNotification("STATUS", { zustand: "BEREIT" });
     } else if (m.typ === "spricht") {
       this.sendSocketNotification("STATUS", { zustand: "SPRICHT" });
+    } else if (m.typ === "verarbeitet") {
+      this.sendSocketNotification("STATUS", { zustand: "VERSTEHE", wach: !!this.wach });
+    } else if (m.typ === "leer") {
+      this.sendSocketNotification("STATUS", { zustand: this.wach ? "WACH" : "BEREIT" });
     } else if (m.typ === "text") {
       Log.info(`erkannt (${m.ms} ms): ${m.text}`);
       this.verarbeiten(m.text);

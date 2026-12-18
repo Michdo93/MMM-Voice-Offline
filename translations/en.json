@@ -6,5 +6,9 @@
   "WACH": "I'm listening …",
   "FEHLER": "Microphone error",
   "HELP_TITLE": "What you can say:",
-  "HELP_EXAMPLES": "this is Anna|goodbye|next page|previous page|hide modules|show modules|close help"
+  "HELP_EXAMPLES": "this is Anna|goodbye|next page|previous page|hide modules|show modules|close help",
+  "VERSTEHE": "Thinking …",
+  "OVERLAY_LISTEN": "I'm listening – speak now",
+  "OVERLAY_THINK": "Thinking …",
+  "OVERLAY_UNKNOWN": "Not understood"
 }

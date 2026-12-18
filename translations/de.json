@@ -6,5 +6,9 @@
   "WACH": "Ich höre zu …",
   "FEHLER": "Mikrofon-Fehler",
   "HELP_TITLE": "Was du sagen kannst:",
-  "HELP_EXAMPLES": "hier ist Anna|tschüss|nächste Seite|vorherige Seite|Module ausblenden|Module einblenden|Hilfe schließen"
+  "HELP_EXAMPLES": "hier ist Anna|tschüss|nächste Seite|vorherige Seite|Module ausblenden|Module einblenden|Hilfe schließen",
+  "VERSTEHE": "Verstehe …",
+  "OVERLAY_LISTEN": "Ich höre zu – sprich jetzt",
+  "OVERLAY_THINK": "Verstehe …",
+  "OVERLAY_UNKNOWN": "Nicht verstanden"
 }

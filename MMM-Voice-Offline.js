@@ -24,6 +24,9 @@ Module.register("MMM-Voice-Offline", {
     profiles: [],                // bekannte Profilnamen für "Hier ist …", z. B. ["anna", "ben"]
     defaultProfile: "default",
     commands: [],                // eigene Befehle: { phrases: [...], notification, payload, answer }
+    feedback: "overlay",         // "overlay": große Anzeige in der Mitte, "line": nur die Statuszeile
+    overlayDuration: 2500,       // so lange bleibt das Ergebnis in der Mitte stehen (ms)
+    answerTimeout: 4000,         // ohne eigenen Befehl: so lange auf VOICE_ANSWER warten (z. B. von openHAB)
     showText: true,              // erkannten Text anzeigen
     textDuration: 6000,
     debug: false
@@ -51,6 +54,10 @@ Module.register("MMM-Voice-Offline", {
     } else if (notification === "REGISTER_VOICE_MODULE" && payload && payload.mode && payload.sentences) {
       if (!this.modi.some((m) => m.mode === payload.mode)) this.modi.push(payload);
       this.sendSocketNotification("REGISTER", payload);
+    } else if (notification === "VOICE_ANSWER" && payload && this.overlayArt === "warte") {
+      // Antwort eines anderen Moduls auf freien Text (MMM-openHAB-Remote: openHABs Interpreter)
+      this.overlay("ergebnis", { ...this.offen, befehl: payload.ok ? "ANTWORT" : null, antwort: payload.text });
+      if (payload.ok && this.gehoert) { this.gehoert.befehl = "ANTWORT"; this.updateDom(200); }
     } else if (notification === "VOICE_INPUT_TEXT") {
       this.sendSocketNotification("TEXT", payload);   // Text statt Sprache (zum Testen)
     }
@@ -60,7 +67,19 @@ Module.register("MMM-Voice-Offline", {
     if (notification === "STATUS") {
       this.zustand = payload.zustand;
       if (payload.text) Log.error(`${this.name}: ${payload.text}`);
+      this.sendNotification("VOICE_STATE", { state: this.zustand });
+      // Großes Feedback: wach (sprich jetzt) und Verarbeitung nach dem Wake Word
+      if (this.zustand === "WACH") this.overlay("wach");
+      else if (this.zustand === "VERSTEHE" && payload.wach) this.overlay("verstehe");
+      else if (["SCHLAEFT", "BEREIT", "FEHLER"].includes(this.zustand) && !["ergebnis", "warte"].includes(this.overlayArt)) this.overlay(null);
     } else if (notification === "GEHOERT") {
+      if (!payload.ignoriert) {
+        if (!payload.befehl && this.config.answerTimeout > 0) {
+          this.offen = payload;                       // freier Text: auf eine Antwort warten
+          this.overlay("warte");
+          this.overlayTimer = setTimeout(() => this.overlay("ergebnis", payload), this.config.answerTimeout);
+        } else this.overlay("ergebnis", payload);
+      }
       this.gehoert = payload;
       this.sendNotification("VOICE_TEXT", { text: payload.text, original: payload.original, command: payload.befehl });
       clearTimeout(this.textTimer);
@@ -90,12 +109,45 @@ Module.register("MMM-Voice-Offline", {
     }
   },
 
+  // Große Anzeige in der Bildmitte (Mikrofon, Verarbeitung, Ergebnis)
+  overlay (art, ergebnis) {
+    if (this.config.feedback !== "overlay") return;
+    if (!this.overlayEl) {
+      this.overlayEl = document.createElement("div");
+      this.overlayEl.className = "voice-offline-overlay";
+      document.body.appendChild(this.overlayEl);
+    }
+    clearTimeout(this.overlayTimer);
+    this.overlayArt = art;
+    const el = this.overlayEl;
+    if (!art) { el.classList.remove("sichtbar"); return; }
+    let symbol, text, klasse;
+    if (art === "wach") {
+      symbol = "fa-microphone"; klasse = "wach"; text = this.translate("OVERLAY_LISTEN");
+    } else if (art === "verstehe") {
+      symbol = "fa-circle-notch fa-spin"; klasse = "verstehe"; text = this.translate("OVERLAY_THINK");
+    } else if (art === "warte") {
+      symbol = "fa-circle-notch fa-spin"; klasse = "verstehe";
+      text = `„${ergebnis ? ergebnis.original : this.offen.original || this.offen.text}“`;
+    } else {
+      const ok = !!ergebnis.befehl;
+      symbol = ok ? "fa-check" : "fa-question"; klasse = ok ? "ok" : "unklar";
+      text = `${ok ? "" : this.translate("OVERLAY_UNKNOWN") + "<br>"}„${ergebnis.original || ergebnis.text}“` +
+        (ergebnis.antwort ? `<div class="antwort">${ergebnis.antwort}</div>` : "");
+      this.overlayTimer = setTimeout(() => { this.overlayArt = null; el.classList.remove("sichtbar"); },
+        this.config.overlayDuration);
+    }
+    el.className = `voice-offline-overlay sichtbar ${klasse}`;
+    el.innerHTML = `<i class="fa ${symbol}"></i><div class="text">${text}</div>`;
+  },
+
   getDom () {
     const wrapper = document.createElement("div");
     wrapper.className = "voice-offline small";
     const zeile = document.createElement("div");
-    const symbol = { INIT: "fa-microphone-slash", FEHLER: "fa-microphone-slash" }[this.zustand] || "fa-microphone";
-    const aktiv = ["WACH", "SPRICHT"].includes(this.zustand);
+    const symbol = { INIT: "fa-microphone-slash", FEHLER: "fa-microphone-slash",
+      VERSTEHE: "fa-circle-notch fa-spin" }[this.zustand] || "fa-microphone";
+    const aktiv = ["WACH", "SPRICHT", "VERSTEHE"].includes(this.zustand);
     zeile.innerHTML = `<i class="fa ${symbol} icon ${aktiv ? "aktiv" : ""}"></i>` +
       `<span class="${aktiv ? "bright" : "dimmed"}">${this.translate(this.zustand)}</span>` +
       (this.modus !== "VOICE" ? ` <span class="xsmall dimmed">(${this.modus})</span>` : "");
